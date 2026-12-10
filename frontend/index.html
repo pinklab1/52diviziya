@@ -552,7 +552,7 @@
       <div>
         <div class="kicker">РККА · Великая Отечественная война · 1941–1945</div>
         <h1>52-я стрелковая <em>дивизия</em></h1>
-        <div class="header-sub">Архив командного и личного состава</div>
+        <div class="header-sub">Архив дивизии</div>
       </div>
     </div>
     <nav style="display:flex;gap:0.4rem;">
@@ -771,7 +771,7 @@ function render() {
   grid.innerHTML = list.slice(0, 500).map(p => {
     const fio = [p.last_name, p.first_name, p.patronymic].filter(Boolean).join(' ');
     const initials = (p.last_name || '?').charAt(0);
-    const firstService = (p.service_records || [])[0] || {};
+    const firstService = orderedServices(p)[0] || {};
     const rank = firstService.rank;
     const role = firstService.role || '—';
     const unit = firstService.units && firstService.units.name || '';
@@ -816,7 +816,7 @@ function openModal(p) {
   const fi = fateInfo(p);
   const fate = isDead(p) ? '' : fateText(fi);   // у погибших — в строке годов жизни
 
-  const services = (p.service_records || []).map(sr => `
+  const services = orderedServices(p).map(sr => `
     <div class="m-service">
       <div class="m-service-role">${escapeHtml(sr.role || '—')}</div>
       ${sr.units && sr.units.name ? `<div class="m-service-unit">${escapeHtml(sr.units.name)}</div>` : ''}
@@ -943,6 +943,18 @@ function partialDate(t) {
   m = s.match(/^(?:__|00)\.(?:__|00)\.(\d{4})$/);
   if (m) return m[1];
   return s;
+}
+
+// ── СЛУЖБЫ ─────────────────────────────────────────────────────────────
+// Первой — самая полная служба: со званием, должностью и частью; из равных —
+// более поздняя запись (из таблицы автора). Старые записи из списка потерь
+// часто без звания — раньше карточка показывала именно их, и звания «не было»
+// (Бакурадзе, Алымов…). Дат начала службы нет, поэтому порядок — по полноте.
+function orderedServices(p) {
+  const score = s => (s.rank && s.rank !== 'не установлено' ? 4 : 0)
+                   + (s.role && !/^[\s?—-]*$/.test(s.role) ? 2 : 0)
+                   + (s.units ? 1 : 0);
+  return (p.service_records || []).slice().sort((a, b) => score(b) - score(a) || b.id - a.id);
 }
 
 // ── СУДЬБА ─────────────────────────────────────────────────────────────
