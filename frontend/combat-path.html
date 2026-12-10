@@ -366,6 +366,66 @@
     .timeline-section { max-height: none; }
   }
 
+  /* ── БОЕВОЙ ПУТЬ ПО ТАБЛИЦЕ (декабрь 2026) ── */
+  :root { --c-offense: var(--red); --c-defense: var(--rust); --c-rest: var(--green);
+          --c-march: var(--blue); --c-rail: var(--faded); }
+  .totals {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.5rem; margin-bottom: 1rem;
+  }
+  .total {
+    background: var(--cream); border: 1px solid var(--line); padding: 0.55rem 0.7rem;
+  }
+  .total b {
+    display: block; font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem;
+    font-weight: 900; color: var(--rust); line-height: 1.1;
+  }
+  .total span {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em;
+    text-transform: uppercase; color: var(--faded);
+  }
+  .source-note { font-size: 0.78rem; color: var(--faded); font-style: italic; margin-bottom: 1rem; }
+
+  .event.k-offense::before { border-color: var(--c-offense); }
+  .event.k-defense::before { border-color: var(--c-defense); }
+  .event.k-rest::before    { border-color: var(--c-rest); }
+  .event.k-march::before   { border-color: var(--c-march); }
+  .event.k-rail::before    { border-color: var(--c-rail); }
+  .event.k-offense .event-card { border-left-color: var(--c-offense); }
+  .event.k-defense .event-card { border-left-color: var(--c-defense); }
+  .event.k-rest .event-card    { border-left-color: var(--c-rest); }
+  .event.k-march .event-card   { border-left-color: var(--c-march); }
+  .event.k-rail .event-card    { border-left-color: var(--c-rail); }
+  .event.k-offense.active::before { background: var(--c-offense); }
+  .event.k-defense.active::before { background: var(--c-defense); }
+  .event.k-rest.active::before    { background: var(--c-rest); }
+  .event.k-march.active::before   { background: var(--c-march); }
+  .event.k-rail.active::before    { background: var(--c-rail); }
+
+  .kind {
+    display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.55rem;
+    letter-spacing: 0.1em; text-transform: uppercase; color: var(--paper);
+    padding: 0.05rem 0.35rem; margin-right: 0.4rem; vertical-align: 0.1em;
+  }
+  .kind.k-offense { background: var(--c-offense); }
+  .kind.k-defense { background: var(--c-defense); }
+  .kind.k-rest    { background: var(--c-rest); }
+  .kind.k-march   { background: var(--c-march); }
+  .kind.k-rail    { background: var(--c-rail); }
+  .event-meta {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; color: var(--faded);
+    letter-spacing: 0.06em; margin-top: 0.25rem;
+  }
+
+  .map-marker.k-offense { background: var(--c-offense); }
+  .map-marker.k-defense { background: var(--c-defense); }
+  .map-marker.k-rest    { background: var(--c-rest); }
+  .map-marker.k-march   { background: var(--c-march); }
+  .map-marker.k-rail    { background: var(--c-rail); }
+  .map-marker.stop { width: 8px; height: 8px; border-width: 1px; }
+  .map-marker.approx { opacity: 0.55; border-style: dashed; }
+  .legend-dot.approx { opacity: 0.55; border: 1px dashed var(--faded); }
+
 </style>
 </head>
 <body>
@@ -389,39 +449,40 @@
 
 <div class="layout">
 
-  <!-- TIMELINE -->
+  <!-- ХРОНИКА -->
   <div class="timeline-section">
+    <div class="totals" id="totals"></div>
+    <div class="source-note">По таблице «Боевой путь 52-й стрелковой дивизии»: формирование и отдых, оборонительные и наступательные бои, марши — с датами, сутками и километрами.</div>
+
     <div class="map-header">
       <span class="section-title">Хроника</span>
-      <span class="stats-bar">
-        <span><b id="cntTotal">—</b> событий</span>
-        <span><b id="cntKey">—</b> ключевых</span>
-      </span>
+      <span class="stats-bar"><span><b id="cntShown">—</b> из <b id="cntTotal">—</b></span></span>
     </div>
 
     <div class="filters">
-      <button class="filter active" data-type="">Все</button>
-      <button class="filter" data-type="key">Ключевые</button>
-      <button class="filter" data-type="battle">Бои</button>
-      <button class="filter" data-type="liberation">Освобождение</button>
-      <button class="filter" data-type="move">Перемещения</button>
-      <button class="filter" data-type="reorg">Пополнение</button>
+      <button class="filter active" data-kind="">Все</button>
+      <button class="filter" data-kind="offense">Наступление</button>
+      <button class="filter" data-kind="defense">Оборона</button>
+      <button class="filter" data-kind="rest">Формирование и отдых</button>
+      <button class="filter" data-kind="march,rail">Марши</button>
     </div>
 
     <div id="timeline"></div>
   </div>
 
-  <!-- MAP -->
+  <!-- КАРТА -->
   <div class="map-section">
     <div class="map-header">
       <span class="section-title">Карта боевого пути</span>
     </div>
     <div id="map"></div>
     <div class="legend">
-      <div class="legend-item"><span class="legend-dot" style="background:var(--red)"></span>Бой</div>
-      <div class="legend-item"><span class="legend-dot" style="background:var(--green)"></span>Освобождение</div>
-      <div class="legend-item"><span class="legend-dot" style="background:var(--blue)"></span>Перемещение</div>
-      <div class="legend-item"><span class="legend-dot" style="background:var(--gold)"></span>Ключевое событие</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-offense)"></span>Наступление</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-defense)"></span>Оборона</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-rest)"></span>Формирование, отдых</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-march)"></span>Марш</div>
+      <div class="legend-item"><span class="legend-dot" style="background:var(--c-rail)"></span>Железная дорога</div>
+      <div class="legend-item"><span class="legend-dot approx" style="background:var(--faded)"></span>Место приблизительно</div>
     </div>
   </div>
 
@@ -429,190 +490,181 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const API = '/api';
+// Боевой путь — из таблицы автора (combat-path-data/combat-path.json, собирается скриптом
+// import/parse_combat_path_table.py). Всё как в таблице; от себя — только
+// координаты мест для карты, приблизительные помечены.
+const KIND = {
+  offense: 'Наступление', defense: 'Оборона', rest: 'Формирование, отдых',
+  march: 'Марш', rail: 'Ж/д',
+};
+const COLOR = { offense: '#9b1c1c', defense: '#8b3a1a', rest: '#4a7a4a', march: '#2d4a6e', rail: '#7a6a54' };
 
-let allEvents = [];
-let currentFilter = '';
-let map, markerGroup, pathLine;
+let rows = [];
+let current = '';
+let map, layer;
 
-const MONTHS = ['января','февраля','марта','апреля','мая','июня',
-                'июля','августа','сентября','октября','ноября','декабря'];
-
-function formatDate(s) {
-  const d = new Date(s);
-  return `${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-}
-function formatShort(s) {
-  const d = new Date(s);
-  return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`;
-}
+const fmt = s => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
+const num = n => n == null ? '' : n.toLocaleString('ru-RU');
 function escapeHtml(s) {
-  if (!s) return '';
-  return s.replace(/[&<>"']/g, c => ({
-    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
-  })[c]);
+  return (s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+}
+// «1 сутки», «2 суток», «97 суток»
+const daysWord = n => (n % 10 === 1 && n % 100 !== 11) ? 'сутки' : 'суток';
+
+function title(r) {
+  if (r.kind === 'offense') return r.operation;
+  if (r.kind === 'defense') return r.settlements || r.place;
+  if (r.kind === 'rest') return r.place.replace(/^.*?(г\.|с\.)\s*/, '$1 ');
+  return r.route;
+}
+function where(r) {
+  if (r.kind === 'offense') return `${r.front}${/фронт/.test(r.front) ? '' : ' фронт'}`;
+  if (r.kind === 'defense') return `${r.front} · ${r.place}`;
+  if (r.kind === 'rest') return `${r.front} · ${r.place}`;
+  if (r.kind === 'march') return r.territory;
+  return '';
 }
 
-async function loadEvents() {
-  const res = await fetch(`${API}/events?order=date_from.asc&limit=1000`);
-  allEvents = await res.json();
-  document.getElementById('cntTotal').textContent = allEvents.length;
-  document.getElementById('cntKey').textContent = allEvents.filter(e => e.is_key).length;
-  render();
+async function load() {
+  const d = await (await fetch('/combat-path-data/combat-path.json')).json();
+  rows = d.rows;
+  const t = d.totals;
+  document.getElementById('totals').innerHTML = [
+    [num(t.offense.days + t.defense.days), 'суток в боях'],
+    [num(t.offense.days), 'в наступлении'],
+    [num(t.defense.days), 'в обороне'],
+    [num(t.offense.km), 'км с боями'],
+    [num(t.march.km), 'км пешим маршем'],
+    [num(t.rail.km), 'км по железной дороге'],
+  ].map(([v, l]) => `<div class="total"><b>${v}</b><span>${l}</span></div>`).join('');
+  document.getElementById('cntTotal').textContent = rows.length;
   drawMap();
+  render();
 }
 
-function filter() {
-  if (!currentFilter) return allEvents;
-  if (currentFilter === 'key') return allEvents.filter(e => e.is_key);
-  return allEvents.filter(e => e.event_type === currentFilter);
+function shown() {
+  if (!current) return rows;
+  const kinds = current.split(',');
+  return rows.filter(r => kinds.includes(r.kind));
 }
 
 function render() {
-  const list = filter();
-  const container = document.getElementById('timeline');
-
-  let html = '';
-  let currentYear = null;
-
-  list.forEach((e, idx) => {
-    const year = e.date_from.slice(0, 4);
-    if (year !== currentYear) {
-      currentYear = year;
-      html += `<div class="year-marker">${year}</div>`;
-    }
-
-    const dateStr = e.date_to
-      ? `${formatShort(e.date_from)} – ${formatShort(e.date_to)}`
-      : formatDate(e.date_from);
-
-    const classes = [
-      'event',
-      `type-${e.event_type}`,
-      e.is_key ? 'is-key' : '',
-    ].filter(Boolean).join(' ');
-
+  const list = shown();
+  document.getElementById('cntShown').textContent = list.length;
+  let html = '', year = null;
+  list.forEach(r => {
+    const y = r.date_from.slice(0, 4);
+    if (y !== year) { year = y; html += `<div class="year-marker">${y}</div>`; }
+    const dates = r.date_to && r.date_to !== r.date_from
+      ? `${fmt(r.date_from)} – ${fmt(r.date_to)}` : fmt(r.date_from);
+    const meta = [r.days != null ? `${r.days} ${daysWord(r.days)}` : '',
+                  r.km != null ? `${num(r.km)} км` : ''].filter(Boolean).join(' · ');
     html += `
-      <div class="${classes}" data-id="${e.id}" data-lat="${e.lat || ''}" data-lng="${e.lng || ''}">
+      <div class="event k-${r.kind}" data-i="${rows.indexOf(r)}">
         <div class="event-card">
-          <div class="event-date">${dateStr}</div>
-          <div class="event-title">${escapeHtml(e.title)}</div>
-          ${e.location ? `<div class="event-loc">📍 ${escapeHtml(e.location)}</div>` : ''}
-          <div class="event-desc">${escapeHtml(e.description || '')}</div>
+          <div class="event-date">${dates}</div>
+          <div class="event-title"><span class="kind k-${r.kind}">${KIND[r.kind]}</span>${escapeHtml(title(r))}</div>
+          ${where(r) ? `<div class="event-loc">${escapeHtml(where(r))}</div>` : ''}
+          ${meta ? `<div class="event-meta">${meta}</div>` : ''}
         </div>
-      </div>
-    `;
+      </div>`;
   });
+  const box = document.getElementById('timeline');
+  box.innerHTML = html;
+  box.querySelectorAll('.event').forEach(el => el.addEventListener('click', () => {
+    box.querySelectorAll('.event.active').forEach(x => x !== el && x.classList.remove('active'));
+    el.classList.toggle('active');
+    focusRow(rows[+el.dataset.i]);
+  }));
+  highlight(list);
+}
 
-  container.innerHTML = html;
+function marker(p, kind, small) {
+  const cls = ['map-marker', `k-${kind}`, small ? 'stop' : '', p.approx ? 'approx' : ''].filter(Boolean).join(' ');
+  const s = small ? 8 : 14;
+  return L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: `<div class="${cls}"></div>`,
+                                                     iconSize: [s, s], iconAnchor: [s / 2, s / 2] }) });
+}
 
-  container.querySelectorAll('.event').forEach(el => {
-    el.addEventListener('click', () => {
-      // Раскрыть описание
-      container.querySelectorAll('.event').forEach(x => {
-        if (x !== el) x.classList.remove('expanded', 'active');
-      });
-      el.classList.toggle('expanded');
-      el.classList.toggle('active');
-
-      // Перейти к точке на карте
-      const lat = parseFloat(el.dataset.lat);
-      const lng = parseFloat(el.dataset.lng);
-      if (lat && lng && map) {
-        map.flyTo([lat, lng], 7, { duration: 1.2 });
-        // подсветить маркер
-        markerGroup.eachLayer(m => {
-          if (m._eventId === parseInt(el.dataset.id)) {
-            m.openPopup();
-          }
-        });
-      }
-    });
-  });
+function popup(r) {
+  const dates = r.date_to && r.date_to !== r.date_from ? `${fmt(r.date_from)} – ${fmt(r.date_to)}` : fmt(r.date_from);
+  const approx = r.points.some(p => p.approx) ? '<div style="font-size:11px;color:#7a6a54;font-style:italic;margin-top:4px">место на карте — приблизительно</div>' : '';
+  return `<div style="font-family:'PT Serif',serif;max-width:240px">
+    <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#b8860b;letter-spacing:.08em;margin-bottom:4px">${dates} · ${KIND[r.kind]}</div>
+    <div style="font-family:'Playfair Display',serif;font-weight:700;font-size:14px;line-height:1.2">${escapeHtml(title(r))}</div>
+    ${where(r) ? `<div style="font-size:11px;color:#8b3a1a;margin-top:3px">${escapeHtml(where(r))}</div>` : ''}${approx}</div>`;
 }
 
 function drawMap() {
-  if (map) map.remove();
-
-  map = L.map('map', {
-    center: [50, 30],
-    zoom: 4,
-    zoomControl: true,
-  });
-
+  map = L.map('map', { center: [50, 30], zoom: 4 });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '© OpenStreetMap',
-    maxZoom: 18,
+    attribution: '© OpenStreetMap', maxZoom: 18,
   }).addTo(map);
 
-  markerGroup = L.layerGroup().addTo(map);
+  // Общая линия пути — все точки по порядку дат.
+  const path = rows.flatMap(r => r.points.map(p => [p.lat, p.lng]));
+  L.polyline(path, { color: '#8b3a1a', weight: 2, opacity: 0.35, dashArray: '6, 8' }).addTo(map);
 
-  const withCoords = allEvents.filter(e => e.lat && e.lng);
-  const coords = [];
-
-  withCoords.forEach(e => {
-    const cls = [
-      'map-marker',
-      `type-${e.event_type}`,
-      e.is_key ? 'is-key' : '',
-    ].filter(Boolean).join(' ');
-
-    const icon = L.divIcon({
-      className: '',
-      html: `<div class="${cls}"></div>`,
-      iconSize: e.is_key ? [20, 20] : [14, 14],
-      iconAnchor: e.is_key ? [10, 10] : [7, 7],
-    });
-
-    const marker = L.marker([e.lat, e.lng], { icon }).addTo(markerGroup);
-    marker._eventId = e.id;
-
-    const popupHtml = `
-      <div style="font-family: 'PT Serif', serif; max-width: 220px;">
-        <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #b8860b; letter-spacing: 0.1em; margin-bottom: 4px;">
-          ${formatShort(e.date_from)}${e.date_to ? ' – ' + formatShort(e.date_to) : ''}
-        </div>
-        <div style="font-family: 'Playfair Display', serif; font-weight: 700; font-size: 14px; line-height: 1.2; margin-bottom: 4px;">
-          ${escapeHtml(e.title)}
-        </div>
-        ${e.location ? `<div style="font-size: 11px; color: #8b3a1a; text-transform: uppercase; letter-spacing: 0.05em;">${escapeHtml(e.location)}</div>` : ''}
-      </div>
-    `;
-    marker.bindPopup(popupHtml);
-
-    coords.push([e.lat, e.lng, new Date(e.date_from).getTime()]);
+  layer = L.layerGroup().addTo(map);
+  rows.forEach((r, i) => {
+    r._layers = [];
+    if (r.kind === 'march' || r.kind === 'rail') {
+      const line = L.polyline(r.points.map(p => [p.lat, p.lng]),
+        { color: COLOR[r.kind], weight: 3, opacity: 0.7 }).bindPopup(popup(r));
+      r._layers.push(line);
+      r.points.forEach(p => r._layers.push(marker(p, r.kind, true).bindTooltip(p.name)));
+    } else {
+      r.points.forEach(p => r._layers.push(marker(p, r.kind, false).bindPopup(popup(r))));
+    }
+    // Клик по точке или линии на карте — подсветить и показать строку хроники.
+    r._layers.forEach(l => l.on('click', () => selectInTimeline(i)));
   });
+  map.fitBounds(L.latLngBounds(path), { padding: [30, 30] });
+}
 
-  // Линия боевого пути — соединяем точки по времени
-  coords.sort((a, b) => a[2] - b[2]);
-  if (coords.length > 1) {
-    const path = coords.map(c => [c[0], c[1]]);
-    L.polyline(path, {
-      color: '#8b3a1a',
-      weight: 2,
-      opacity: 0.5,
-      dashArray: '6, 8',
-    }).addTo(map);
-  }
+// На карте — то, что выбрано фильтром.
+function highlight(list) {
+  if (!layer) return;
+  layer.clearLayers();
+  list.forEach(r => r._layers.forEach(l => layer.addLayer(l)));
+}
 
-  // Подгоняем зум под все точки
-  if (withCoords.length > 0) {
-    const bounds = L.latLngBounds(withCoords.map(e => [e.lat, e.lng]));
-    map.fitBounds(bounds, { padding: [40, 40] });
+function selectInTimeline(i) {
+  const box = document.getElementById('timeline');
+  const el = box.querySelector(`.event[data-i="${i}"]`);
+  if (!el) return;
+  box.querySelectorAll('.event.active').forEach(x => x.classList.remove('active'));
+  el.classList.add('active');
+  // На компьютере хроника прокручивается сама по себе — двигаем только её,
+  // чтобы страница со шапкой стояла на месте. На телефоне — всю страницу.
+  const pane = document.querySelector('.timeline-section');
+  if (pane.scrollHeight > pane.clientHeight + 4) {
+    const e = el.getBoundingClientRect(), b = pane.getBoundingClientRect();
+    pane.scrollBy({ top: e.top - b.top - (pane.clientHeight - e.height) / 2, behavior: 'smooth' });
+  } else {
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 }
 
-document.querySelectorAll('.filter').forEach(b => {
-  b.addEventListener('click', () => {
-    document.querySelectorAll('.filter').forEach(x => x.classList.remove('active'));
-    b.classList.add('active');
-    currentFilter = b.dataset.type;
-    render();
-  });
-});
+function focusRow(r) {
+  const pts = r.points.map(p => [p.lat, p.lng]);
+  if (!pts.length) return;
+  if (pts.length === 1) map.flyTo(pts[0], 7, { duration: 1 });
+  else map.flyToBounds(L.latLngBounds(pts), { padding: [40, 40], duration: 1 });
+  const first = r._layers[0];
+  if (first && first.openPopup) setTimeout(() => first.openPopup(), 1000);
+}
 
-loadEvents();
+document.querySelectorAll('.filter').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.filter').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  current = b.dataset.kind;
+  render();
+}));
+
+load();
 </script>
+
 
 <div id="footer-mount"></div>
 <script>
