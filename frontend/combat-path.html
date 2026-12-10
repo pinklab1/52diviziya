@@ -369,13 +369,13 @@
   /* ── БОЕВОЙ ПУТЬ ПО ТАБЛИЦЕ (декабрь 2026) ── */
   :root { --c-offense: var(--red); --c-defense: var(--rust); --c-rest: var(--green);
           --c-march: var(--blue); --c-rail: var(--faded); }
+  /* Итоги — просто цифры с подписями, без рамок. */
   .totals {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 0.5rem; margin-bottom: 1rem;
+    display: grid; grid-template-columns: repeat(3, 1fr);   /* шесть цифр — 3 × 2 */
+    gap: 1rem 1.5rem; margin-bottom: 1.2rem;
   }
-  .total {
-    background: var(--cream); border: 1px solid var(--line); padding: 0.55rem 0.7rem;
-  }
+  @media (max-width: 500px) { .totals { grid-template-columns: repeat(2, 1fr); } }
+  .total { line-height: 1.25; }
   .total b {
     display: block; font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem;
     font-weight: 900; color: var(--rust); line-height: 1.1;
@@ -384,6 +384,7 @@
     font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; letter-spacing: 0.08em;
     text-transform: uppercase; color: var(--faded);
   }
+  .cnt b { color: var(--ink); font-weight: 700; }
   .source-note { font-size: 0.78rem; color: var(--faded); font-style: italic; margin-bottom: 1rem; }
 
   .event.k-offense::before { border-color: var(--c-offense); }
@@ -452,11 +453,12 @@
   <!-- ХРОНИКА -->
   <div class="timeline-section">
     <div class="totals" id="totals"></div>
-    <div class="source-note">По таблице «Боевой путь 52-й стрелковой дивизии»: формирование и отдых, оборонительные и наступательные бои, марши — с датами, сутками и километрами.</div>
+    <div class="source-note">Боевой путь 52-й стрелковой дивизии: формирование и отдых, оборонительные и наступательные бои, марши — с датами, сутками и километрами.</div>
 
     <div class="map-header">
-      <span class="section-title">Хроника</span>
-      <span class="stats-bar"><span><b id="cntShown">—</b> из <b id="cntTotal">—</b></span></span>
+      <!-- Счётчик — только при фильтре, в одну строку с заголовком:
+           «Хроника · показано 16 из 55». -->
+      <span class="section-title">Хроника<span id="cntBar" class="cnt" hidden> · показано <b id="cntShown">—</b> из <b id="cntTotal">—</b></span></span>
     </div>
 
     <div class="filters">
@@ -551,6 +553,7 @@ function shown() {
 function render() {
   const list = shown();
   document.getElementById('cntShown').textContent = list.length;
+  document.getElementById('cntBar').hidden = list.length === rows.length;
   let html = '', year = null;
   list.forEach(r => {
     const y = r.date_from.slice(0, 4);
